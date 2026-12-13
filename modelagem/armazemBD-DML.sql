@@ -139,3 +139,76 @@ INSERT INTO contem (idpedido, idproduto, qtd_itens, preco_unitario) VALUES
 -- Ex.: reposição de 30 unidades do produto 1 após as vendas:
 -- UPDATE produto SET quantidade = quantidade + 30 WHERE idproduto = 1;
 -- =====================================================================
+
+-- =====================================================================
+-- Cenário X — Auditoria e Atualização Cadastral/Operacional
+-- Pré-requisito: executar primeiro as consultas da seção
+-- "INVESTIGAÇÃO PARA SANEAMENTO (UPDATES)" em armazenBD-DQL.sql e validar
+-- os IDs/resultados. As alterações abaixo usam somente as PKs investigadas.
+-- =====================================================================
+
+-- Clientes com pedidos registrados: cadastro operacionalmente ativo.
+UPDATE cliente
+SET situacao = 'ATIVO'
+WHERE idcliente = 1;
+
+UPDATE cliente
+SET situacao = 'ATIVO'
+WHERE idcliente = 2;
+
+UPDATE cliente
+SET situacao = 'ATIVO'
+WHERE idcliente = 3;
+
+UPDATE cliente
+SET situacao = 'ATIVO'
+WHERE idcliente = 4;
+
+UPDATE cliente
+SET situacao = 'ATIVO'
+WHERE idcliente = 5;
+
+-- Pedidos cujos totais conferem com a soma dos itens.
+UPDATE pedido
+SET status = 'CONFERIDO'
+WHERE idpedido = 101;
+
+UPDATE pedido
+SET status = 'CONFERIDO'
+WHERE idpedido = 102;
+
+UPDATE pedido
+SET status = 'CONFERIDO'
+WHERE idpedido = 103;
+
+UPDATE pedido
+SET status = 'CONFERIDO'
+WHERE idpedido = 104;
+
+UPDATE pedido
+SET status = 'CONFERIDO'
+WHERE idpedido = 105;
+
+UPDATE pedido
+SET status = 'CONFERIDO'
+WHERE idpedido = 106;
+
+-- Reconciliação do saldo: estoque inicial (também registrado em recebe)
+-- menos unidades vendidas (contem). IDs e saldos-alvo estão documentados
+-- na investigação de produtos do arquivo DQL.
+UPDATE produto SET quantidade = 197 WHERE idproduto = 1;
+UPDATE produto SET quantidade = 347 WHERE idproduto = 2;
+UPDATE produto SET quantidade = 78  WHERE idproduto = 3;
+UPDATE produto SET quantidade = 148 WHERE idproduto = 4;
+UPDATE produto SET quantidade = 114 WHERE idproduto = 5;
+UPDATE produto SET quantidade = 88  WHERE idproduto = 6;
+UPDATE produto SET quantidade = 393 WHERE idproduto = 7;
+UPDATE produto SET quantidade = 55  WHERE idproduto = 8;
+
+-- =====================================================================
+-- Cenário Y — Expurgo de Registros Inválidos
+-- Nenhum DELETE foi incluído: as investigações no DQL não encontraram
+-- duplicidades, pedidos sem itens ou registros marcados como cancelados.
+-- Excluir linhas válidas da carga inicial apenas para cumprir uma contagem
+-- comprometeria o histórico e a integridade referencial.
+-- =====================================================================

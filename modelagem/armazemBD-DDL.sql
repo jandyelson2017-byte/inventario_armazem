@@ -98,4 +98,53 @@ CREATE TABLE IF NOT EXISTS armazem (
   telefone         VARCHAR(15)  NOT NULL,
   qtd_produtos     INT UNSIGNED NOT NULL,
   FK_idfuncionario INT UNSIGNED NOT NULL,
-  PRIMARY KEY (idarmazem),
+  PRIMARY KEY (idarmazem)
+) ENGINE = InnoDB;
+
+-- RECEBE: registra a entrada de cada produto em um armazém; ambas as FKs
+-- impedem recebimentos de referências inexistentes.
+CREATE TABLE IF NOT EXISTS recebe (
+  idrecebimento     INT UNSIGNED NOT NULL,
+  FK_idarmazen      INT UNSIGNED NOT NULL,
+  FK_idproduto      INT UNSIGNED NOT NULL,
+  qtd_recebida      INT UNSIGNED NOT NULL,
+  data_recebimento  DATE NOT NULL,
+  PRIMARY KEY (idrecebimento),
+  CONSTRAINT ck_recebe_qtd CHECK (qtd_recebida > 0),
+  CONSTRAINT fk_recebe_armazem
+    FOREIGN KEY (FK_idarmazen) REFERENCES armazem (idarmazem),
+  CONSTRAINT fk_recebe_produto
+    FOREIGN KEY (FK_idproduto) REFERENCES produto (idproduto)
+) ENGINE = InnoDB;
+
+-- CONTEM: detalha os produtos de cada pedido; a PK composta impede
+-- duplicar o mesmo produto no mesmo pedido.
+CREATE TABLE IF NOT EXISTS contem (
+  idpedido        INT UNSIGNED NOT NULL,
+  idproduto       INT UNSIGNED NOT NULL,
+  qtd_itens       INT UNSIGNED NOT NULL,
+  preco_unitario  DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (idpedido, idproduto),
+  CONSTRAINT ck_contem_qtd CHECK (qtd_itens > 0),
+  CONSTRAINT ck_contem_preco CHECK (preco_unitario >= 0),
+  CONSTRAINT fk_contem_pedido
+    FOREIGN KEY (idpedido) REFERENCES pedido (idpedido),
+  CONSTRAINT fk_contem_produto
+    FOREIGN KEY (idproduto) REFERENCES produto (idproduto)
+) ENGINE = InnoDB;
+
+-- EVOLUÇÃO PÓS-LANÇAMENTO
+-- Cliente: a operação precisa distinguir cadastros ainda não validados.
+-- O DEFAULT preserva clientes já cadastrados durante a migração.
+ALTER TABLE cliente
+  ADD COLUMN situacao VARCHAR(12) NOT NULL DEFAULT 'PENDENTE',
+  ADD CONSTRAINT ck_cliente_situacao
+    CHECK (situacao IN ('PENDENTE', 'ATIVO', 'INATIVO'));
+
+-- Pedido: acompanhar a conferência financeira sem inferir o estado no relatório.
+-- DECIMAL(12,2) amplia a capacidade para pedidos de maior valor.
+ALTER TABLE pedido
+  MODIFY COLUMN preço DECIMAL(12,2) NOT NULL,
+  ADD COLUMN status VARCHAR(12) NOT NULL DEFAULT 'PENDENTE',
+  ADD CONSTRAINT ck_pedido_status
+    CHECK (status IN ('PENDENTE', 'CONFERIDO', 'CANCELADO'));
