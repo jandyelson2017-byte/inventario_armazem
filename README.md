@@ -64,3 +64,5 @@ Este projeto tem como objetivo aprimorar a gestão de armazéns logísticos por 
 
 
 # 2. Modelo ER
+
+<img width="477" height="798" alt="image" src="https://github.com/user-attachments/assets/5f9c746f-3693-4fec-823a-e9c2e6352c4e" />
